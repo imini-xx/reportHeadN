@@ -525,9 +525,9 @@
             try {
                 const saved = JSON.parse(localStorage.getItem("shift_report_config_v1") || "{}");
                 activeConfig = {
-                    LIFF_ID: DEFAULT_CONFIG.LIFF_ID || saved.LIFF_ID || "",
-                    GAS_WEBHOOK_URL: DEFAULT_CONFIG.GAS_WEBHOOK_URL || saved.GAS_WEBHOOK_URL || "",
-                    DEFAULT_GROUP_ID: DEFAULT_CONFIG.DEFAULT_GROUP_ID || saved.DEFAULT_GROUP_ID || ""
+                    LIFF_ID: saved.LIFF_ID || DEFAULT_CONFIG.LIFF_ID || "",
+                    GAS_WEBHOOK_URL: saved.GAS_WEBHOOK_URL || DEFAULT_CONFIG.GAS_WEBHOOK_URL || "",
+                    DEFAULT_GROUP_ID: saved.DEFAULT_GROUP_ID || DEFAULT_CONFIG.DEFAULT_GROUP_ID || ""
                 };
             } catch (e) {
                 activeConfig = { ...DEFAULT_CONFIG };
@@ -561,9 +561,6 @@
             }
         }
 
-        // =====================================================================
-        // ดึงยอดผู้ป่วยในอัตโนมัติจากชีตภาระงานพยาบาลตาม วันที่ และ เวร ที่เลือก
-        // =====================================================================
         async function fetchAutoWorkloadData(manualTrigger = false) {
             if (!activeConfig.GAS_WEBHOOK_URL) return;
             const dateVal = document.getElementById("dateInput").value;
@@ -900,19 +897,23 @@
 
             setSubmittingState(true);
             try {
-                await fetch(activeConfig.GAS_WEBHOOK_URL, {
+                const res = await fetch(activeConfig.GAS_WEBHOOK_URL, {
                     method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "application/json" },
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(data)
                 });
-                showToast("ส่งรายงานเข้ากลุ่ม LINE และบันทึกชีตสำเร็จ!", "success");
-                if (isLiffReady && typeof liff !== "undefined" && liff.isInClient()) {
-                    setTimeout(() => liff.closeWindow(), 1400);
+                const result = await res.json();
+                if (result.status === "success") {
+                    showToast("ส่งรายงานเข้ากลุ่ม LINE และบันทึกชีตสำเร็จ!", "success");
+                    if (isLiffReady && typeof liff !== "undefined" && liff.isInClient()) {
+                        setTimeout(() => liff.closeWindow(), 1400);
+                    }
+                } else {
+                    showToast("ส่งไม่สำเร็จ: " + (result.message || "เกิดข้อผิดพลาด"), "error");
                 }
             } catch (error) {
                 console.error("Submit Error:", error);
-                showToast("เกิดข้อผิดพลาดในการส่ง กรุณาตรวจสอบอินเทอร์เน็ต", "error");
+                showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาเช็ก Web App URL", "error");
             } finally {
                 setSubmittingState(false);
             }
