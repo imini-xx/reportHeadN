@@ -51,9 +51,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-24 lg:pb-10">
 
-    <!-- =====================================================================
-         TOP HEADER & CONNECTION STATUS BAR
-    ====================================================================== -->
+    <!-- TOP HEADER -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
         <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -62,20 +60,17 @@
                 </div>
                 <div class="truncate">
                     <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">รายงานเวรตรวจการประจำวัน</h1>
-                    <p class="text-[11px] text-slate-500 truncate">ER • หอผู้ป่วยสามัญ • หอผู้ป่วยพิเศษ</p>
+                    <p class="text-[11px] text-slate-500 truncate">ER (5 ระดับ) • หอผู้ป่วยสามัญ • หอผู้ป่วยพิเศษ</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <!-- Live Connection Status Badge -->
                 <button onclick="openSettingsModal()" id="connectionBadge"
                     class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
                     <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
                     <span id="statusText" class="hidden sm:inline">โหมดเว็บ / รอตั้งค่า</span>
                     <span id="statusTextMobile" class="sm:hidden">ตั้งค่า</span>
                 </button>
-
-                <!-- Settings Gear Button -->
                 <button onclick="openSettingsModal()" title="ตั้งค่า LIFF & Google Apps Script"
                     class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer">
                     <i class="fa-solid fa-gear"></i>
@@ -84,15 +79,13 @@
         </div>
     </header>
 
-    <!-- =====================================================================
-         MAIN CONTENT GRID (FORM + LIVE LINE FLEX CARD PREVIEW)
-    ====================================================================== -->
+    <!-- MAIN CONTENT GRID -->
     <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- LEFT COLUMN: SHIFT REPORT INPUT FORM (7 COLS ON DESKTOP) -->
+        <!-- LEFT COLUMN: INPUT FORM -->
         <section class="lg:col-span-7 space-y-4">
 
-            <!-- 1. INSPECTOR & SHIFT METADATA CARD -->
+            <!-- 1. INSPECTOR & SHIFT METADATA -->
             <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -103,7 +96,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <!-- Inspector Name -->
                     <div class="sm:col-span-2">
                         <label for="inspectorInput" class="block text-xs font-semibold text-slate-600 mb-1">
                             👩‍⚕️ ชื่อ-สกุล ผู้ตรวจการ / หัวหน้าเวร <span class="text-rose-500">*</span>
@@ -112,15 +104,11 @@
                             placeholder="ระบุชื่อ-ตำแหน่ง เช่น พว.สมหญิง ใจดี (เวรตรวจการ)"
                             class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none text-sm transition">
                     </div>
-
-                    <!-- Date -->
                     <div>
                         <label for="dateInput" class="block text-xs font-semibold text-slate-600 mb-1">📅 วันที่</label>
                         <input type="date" id="dateInput" data-enter-nav
                             class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none text-sm transition">
                     </div>
-
-                    <!-- Time -->
                     <div>
                         <label for="timeInput" class="block text-xs font-semibold text-slate-600 mb-1">⏰ เวลาที่รายงาน</label>
                         <input type="time" id="timeInput" data-enter-nav
@@ -128,7 +116,6 @@
                     </div>
                 </div>
 
-                <!-- Shift Selector (เช้า / บ่าย / ดึก) -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">🕒 เลือกรอบเวร (ช / บ / ด)</label>
                     <div class="grid grid-cols-3 gap-2" id="shiftSelector">
@@ -148,7 +135,7 @@
                 </div>
             </div>
 
-            <!-- 2. WARD FILTER TABS & WARD PATIENT COUNTS -->
+            <!-- 2. WARD PATIENT COUNTS -->
             <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -180,14 +167,14 @@
                     </button>
                 </div>
 
-                <!-- WARD A: ER (อุบัติเหตุ-ฉุกเฉิน) -->
-                <div id="wardCard-er" class="ward-panel rounded-2xl border border-rose-200 bg-rose-50/30 p-3.5 sm:p-4 space-y-3">
+                <!-- WARD A: ER (5 ระดับความเร่งด่วน + ยอดเคลื่อนไหว) -->
+                <div id="wardCard-er" class="ward-panel rounded-2xl border border-rose-200 bg-rose-50/30 p-3.5 sm:p-4 space-y-3.5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm">🚑</span>
                             <div>
                                 <h3 class="text-sm font-bold text-rose-900">วอร์ด ER (อุบัติเหตุ-ฉุกเฉิน)</h3>
-                                <p class="text-[11px] text-rose-600/80">ใส่จำนวนผู้ป่วยแยกตามระดับความเร่งด่วน</p>
+                                <p class="text-[11px] text-rose-600/80">แบ่งระดับผู้ป่วย 5 ประเภท (Level 1–5)</p>
                             </div>
                         </div>
                         <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold shadow-2xs">
@@ -195,23 +182,35 @@
                         </span>
                     </div>
 
-                    <div id="erTypesContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                        <!-- Rendered dynamically -->
+                    <!-- 5 Triage Levels -->
+                    <div>
+                        <div class="text-[11px] font-semibold text-rose-900 mb-1.5">จำนวนผู้ป่วย ER แยกตามระดับ (5 ประเภท)</div>
+                        <div id="erTypesContainer" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <!-- Rendered dynamically -->
+                        </div>
                     </div>
 
-                    <!-- Add Custom ER Type -->
-                    <div class="pt-1 flex items-center gap-2">
-                        <input type="text" id="newErTypeInput" placeholder="+ เพิ่มประเภทผู้ป่วย ER อื่นๆ..."
-                            class="flex-1 h-9 px-3 rounded-lg border border-rose-200 bg-white text-xs focus:border-rose-500 outline-none"
-                            onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomErType();}">
-                        <button type="button" onclick="addCustomErType()"
-                            class="h-9 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition cursor-pointer shrink-0">
-                            + เพิ่มประเภท
-                        </button>
+                    <!-- ER Movement (ไม่บวกเข้ายอดรวม ER) -->
+                    <div class="pt-2 border-t border-rose-200/70">
+                        <div class="text-[11px] font-semibold text-rose-900 mb-1.5">ยอดเคลื่อนไหว ER (ไม่บวกเพิ่มในยอดรวม)</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-white rounded-xl border border-rose-200 p-2 text-center">
+                                <label for="erAdmit" class="block text-[11px] font-semibold text-emerald-700 mb-1">📥 ยอด Admit</label>
+                                <input type="number" inputmode="numeric" min="0" id="erAdmit" data-enter-nav placeholder="0"
+                                    oninput="updateSummary()"
+                                    class="w-full h-9 text-center font-bold text-sm rounded-lg bg-emerald-50/60 border border-emerald-200 focus:border-emerald-500 outline-none">
+                            </div>
+                            <div class="bg-white rounded-xl border border-rose-200 p-2 text-center">
+                                <label for="erRefer" class="block text-[11px] font-semibold text-amber-700 mb-1">🚑 ยอด Refer In/Out</label>
+                                <input type="number" inputmode="numeric" min="0" id="erRefer" data-enter-nav placeholder="0"
+                                    oninput="updateSummary()"
+                                    class="w-full h-9 text-center font-bold text-sm rounded-lg bg-amber-50/60 border border-amber-200 focus:border-amber-500 outline-none">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- WARD B: หอผู้ป่วยสามัญ (General Ward - Level 1-5 + Movement) -->
+                <!-- WARD B: หอผู้ป่วยสามัญ -->
                 <div id="wardCard-general" class="ward-panel rounded-2xl border border-sky-200 bg-sky-50/30 p-3.5 sm:p-4 space-y-3.5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
@@ -226,15 +225,11 @@
                         </span>
                     </div>
 
-                    <!-- Level 1-5 Grid -->
                     <div>
                         <div class="text-[11px] font-semibold text-sky-900 mb-1.5">จำนวนผู้ป่วยแยกตามระดับ (Level 1 – Level 5)</div>
-                        <div id="generalLevelsContainer" class="grid grid-cols-5 gap-1.5 sm:gap-2">
-                            <!-- Rendered dynamically -->
-                        </div>
+                        <div id="generalLevelsContainer" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
                     </div>
 
-                    <!-- Movement Counts: รับใหม่ / รีเฟอร์-จำหน่าย / ฝากนอน -->
                     <div class="pt-2 border-t border-sky-200/70">
                         <div class="text-[11px] font-semibold text-sky-900 mb-1.5">ยอดเคลื่อนไหวผู้ป่วย (หอผู้ป่วยสามัญ)</div>
                         <div class="grid grid-cols-3 gap-2">
@@ -260,7 +255,7 @@
                     </div>
                 </div>
 
-                <!-- WARD C: หอผู้ป่วยพิเศษ (Private Ward - Level 1-5 + Movement) -->
+                <!-- WARD C: หอผู้ป่วยพิเศษ -->
                 <div id="wardCard-private" class="ward-panel rounded-2xl border border-violet-200 bg-violet-50/30 p-3.5 sm:p-4 space-y-3.5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
@@ -275,15 +270,11 @@
                         </span>
                     </div>
 
-                    <!-- Level 1-5 Grid -->
                     <div>
                         <div class="text-[11px] font-semibold text-violet-900 mb-1.5">จำนวนผู้ป่วยแยกตามระดับ (Level 1 – Level 5)</div>
-                        <div id="privateLevelsContainer" class="grid grid-cols-5 gap-1.5 sm:gap-2">
-                            <!-- Rendered dynamically -->
-                        </div>
+                        <div id="privateLevelsContainer" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
                     </div>
 
-                    <!-- Movement Counts: รับใหม่ / รีเฟอร์-จำหน่าย / ฝากนอน -->
                     <div class="pt-2 border-t border-violet-200/70">
                         <div class="text-[11px] font-semibold text-violet-900 mb-1.5">ยอดเคลื่อนไหวผู้ป่วย (หอผู้ป่วยพิเศษ)</div>
                         <div class="grid grid-cols-3 gap-2">
@@ -310,7 +301,7 @@
                 </div>
             </div>
 
-            <!-- 3. IMPORTANT EVENTS (เหตุการณ์สำคัญ+++) -->
+            <!-- 3. IMPORTANT EVENTS -->
             <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -322,7 +313,6 @@
                     </button>
                 </div>
 
-                <!-- Quick Event Chips -->
                 <div class="flex flex-wrap gap-1.5">
                     <button type="button" onclick="appendEventChip('เหตุการณ์ทั่วไปปกติ ไม่มีอุบัติการณ์')"
                         class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-medium transition cursor-pointer">
@@ -343,28 +333,26 @@
                 </div>
 
                 <textarea id="eventsInput" rows="3"
-                    placeholder="บันทึกรายละเอียดเหตุการณ์สำคัญ ปัญหาอุปสรรค หรือการประสานงาน (กด Ctrl+Enter หรือกดปุ่มส่งรายงานด้านล่าง)..."
+                    placeholder="บันทึกรายละเอียดเหตุการณ์สำคัญ ปัญหาอุปสรรค หรือการประสานงาน..."
                     oninput="updateSummary()"
                     onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); triggerEnterSummaryHighlight(); }"
                     class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm transition"></textarea>
             </div>
         </section>
 
-        <!-- RIGHT COLUMN: LIVE LINE FLEX MESSAGE CARD PREVIEW & SUBMIT (5 COLS ON DESKTOP) -->
+        <!-- RIGHT COLUMN: LIVE LINE FLEX MESSAGE CARD PREVIEW -->
         <aside class="lg:col-span-5 lg:sticky lg:top-18 space-y-4">
             <div class="flex items-center justify-between px-1">
                 <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
                     <i class="fa-brands fa-line text-line-green text-base"></i>
                     ตัวอย่างการ์ดสรุปที่จะส่งเข้ากลุ่ม LINE
                 </span>
-                <span id="liveSyncTag" class="text-[11px] font-medium text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">
+                <span class="text-[11px] font-medium text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">
                     อัปเดตอัตโนมัติ
                 </span>
             </div>
 
-            <!-- LINE FLEX BUBBLE CARD -->
             <div id="flexPreviewCard" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden transition-all">
-                <!-- Dynamic Shift Colored Header -->
                 <div id="flexHeader" class="bg-amber-600 text-white px-4 py-3.5 transition-colors">
                     <div class="flex items-center justify-between">
                         <div class="font-bold text-sm sm:text-base flex items-center gap-1.5">
@@ -380,15 +368,12 @@
                     </div>
                 </div>
 
-                <!-- Card Body -->
                 <div class="p-4 space-y-3 font-sarabun text-sm">
-                    <!-- Inspector -->
                     <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
                         <span class="text-slate-500 text-xs shrink-0">👩‍⚕️ เวรตรวจการ:</span>
                         <span id="flexInspector" class="font-bold text-slate-900 text-right text-xs sm:text-sm">- ยังไม่ระบุ -</span>
                     </div>
 
-                    <!-- Grand Total Box -->
                     <div class="bg-slate-100 rounded-xl p-3 flex items-center justify-between">
                         <span class="font-bold text-slate-700 text-xs sm:text-sm">📊 ยอดผู้ป่วยรวมทุกวอร์ด</span>
                         <span id="flexGrandTotal" class="text-base sm:text-lg font-extrabold text-teal-700">0 ราย</span>
@@ -400,7 +385,8 @@
                             <span class="font-bold text-rose-700 text-xs">🚑 วอร์ด ER</span>
                             <span id="flexErTotal" class="font-bold text-rose-800 text-xs">0 ราย</span>
                         </div>
-                        <p id="flexErDetail" class="text-xs text-slate-600 leading-relaxed">ยังไม่มีข้อมูลผู้ป่วย</p>
+                        <p id="flexErDetail" class="text-xs text-slate-700 leading-relaxed">ยังไม่มีข้อมูลผู้ป่วย</p>
+                        <p id="flexErMoves" class="text-[11px] font-bold text-rose-700">Admit: 0 | Refer In/Out: 0</p>
                     </div>
 
                     <!-- Ward 2: General -->
@@ -430,7 +416,6 @@
                     </div>
                 </div>
 
-                <!-- Card Footer Actions (Desktop) -->
                 <div class="p-3.5 bg-slate-50 border-t border-slate-200/80 space-y-2">
                     <button type="button" id="submitLineBtn" onclick="submitShiftReport()"
                         class="w-full h-12 rounded-xl bg-line-green hover:bg-line-dark active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
@@ -448,9 +433,7 @@
         </aside>
     </main>
 
-    <!-- =====================================================================
-         MOBILE STICKY BOTTOM ACTION BAR (FOR EASY THUMB REACH IN LINE LIFF)
-    ====================================================================== -->
+    <!-- MOBILE STICKY BOTTOM ACTION BAR -->
     <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 p-2.5 flex items-center gap-2 shadow-lg">
         <button type="button" onclick="copyReportText()"
             class="h-11 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
@@ -464,9 +447,7 @@
         </button>
     </div>
 
-    <!-- =====================================================================
-         SETTINGS & DEPLOYMENT CONFIGURATION MODAL
-    ====================================================================== -->
+    <!-- SETTINGS MODAL -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -487,29 +468,19 @@
             <div class="space-y-3 text-xs">
                 <div>
                     <label for="cfgLiffId" class="block font-bold text-slate-700 mb-1">1. LINE LIFF ID</label>
-                    <input type="text" id="cfgLiffId" placeholder="เช่น 2001234567-AbCdEfGh"
+                    <input type="text" id="cfgLiffId" placeholder="เช่น 2013050549-1spAC907"
                         class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:border-teal-500 outline-none font-mono text-xs">
-                    <p class="text-[11px] text-slate-400 mt-0.5">นำมาจาก LINE Developers Console > แท็บ LIFF</p>
                 </div>
-
                 <div>
                     <label for="cfgGasUrl" class="block font-bold text-slate-700 mb-1">2. Google Apps Script Web App URL</label>
                     <input type="url" id="cfgGasUrl" placeholder="https://script.google.com/macros/s/...../exec"
                         class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:border-teal-500 outline-none font-mono text-xs">
-                    <p class="text-[11px] text-slate-400 mt-0.5">URL ที่ได้จากการ Deploy Web App (สิทธิ์เข้าถึง: ทุกคน / Anyone)</p>
                 </div>
-
                 <div>
                     <label for="cfgGroupId" class="block font-bold text-slate-700 mb-1">3. Default LINE Group ID (สำรอง)</label>
-                    <input type="text" id="cfgGroupId" placeholder="เช่น C1234567890abcdef1234567890abcdef"
+                    <input type="text" id="cfgGroupId" placeholder="เช่น C3fa32f8a4fbe1ab32feb59dfaf935dca"
                         class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:border-teal-500 outline-none font-mono text-xs">
-                    <p class="text-[11px] text-slate-400 mt-0.5">หากเปิดฟอร์มจากในกลุ่ม LINE ระบบจะดึง Group ID ของกลุ่มนั้นให้อัตโนมัติ</p>
                 </div>
-            </div>
-
-            <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3 text-[11px] text-teal-900 space-y-1">
-                <div class="font-bold">💡 เคล็ดลับการนำขึ้นโฮสต์ (GitHub Pages / Netlify / Vercel):</div>
-                <p>เมื่อกรอกค่าด้านบนแล้ว สามารถกดปุ่ม <strong>"ดาวน์โหลดไฟล์ index.html พร้อมใช้งาน"</strong> ระบบจะฝังค่า LIFF ID และ Webhook URL ลงในโค้ดให้ทันที พร้อมอัปโหลดขึ้นโฮสต์โดยไม่ต้องแก้โค้ดเอง</p>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2 pt-1">
@@ -526,25 +497,22 @@
         </div>
     </div>
 
-    <!-- TOAST NOTIFICATION -->
+    <!-- TOAST -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
-        <div id="toastInner" class="px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2">
+        <div class="px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2">
             <i id="toastIcon" class="fa-solid fa-circle-check text-line-green"></i>
             <span id="toastMessage">แจ้งเตือน</span>
         </div>
     </div>
 
-    <!-- =====================================================================
-         APPLICATION LOGIC: LINE LIFF SDK + GAS WEBHOOK + LIVE SUMMARY ENGINE
-    ====================================================================== -->
     <script>
         // =====================================================================
-        // 1. DEPLOYMENT CONFIGURATION (ฝังค่าจริงตรงนี้ก่อนอัปโหลดขึ้นโฮสต์ได้ทันที)
+        // 1. DEPLOYMENT CONFIGURATION
         // =====================================================================
         const DEFAULT_CONFIG = {
-            LIFF_ID: "2013050549-1spAC907",          // ใส่ LIFF ID เช่น "2001234567-AbCdEfGh"
-            GAS_WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbxA-epd_s5zPbRxuRFXVWgD3Uji5E47F-iq0FKlfJHPD7riW7LTCYxwacPX9QCGAsktiw/exec",  // ใส่ Web App URL จาก Google Apps Script ".../exec"
-            DEFAULT_GROUP_ID: "C3fa32f8a4fbe1ab32feb59dfaf935dca"  // ใส่ Group ID สำรอง เช่น "Cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            LIFF_ID: "2013050549-1spAC907",
+            GAS_WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbxA-epd_s5zPbRxuRFXVWgD3Uji5E47F-iq0FKlfJHPD7riW7LTCYxwacPX9QCGAsktiw/exec",
+            DEFAULT_GROUP_ID: "C3fa32f8a4fbe1ab32feb59dfaf935dca"
         };
 
         let activeConfig = { ...DEFAULT_CONFIG };
@@ -552,14 +520,13 @@
         let isLiffReady = false;
         let currentShift = "เช้า (ช)";
 
-        // Data models for the 3 wards
+        // ER 5 ระดับความเร่งด่วน (รวมเข้ายอด ER และยอดรวมทุกวอร์ด)
         let erTypes = [
-            { id: "er_resus", name: "Resuscitation", count: 0 },
-            { id: "er_emergent", name: "Emergent", count: 0 },
-            { id: "er_urgent", name: "Urgent", count: 0 },
-            { id: "er_nonurgent", name: "Less/Non-Urgent", count: 0 },
-            { id: "er_refer", name: "Refer In/Out", count: 0 },
-            { id: "er_admit", name: "Admit", count: 0 }
+            { id: "er_lv1", shortLabel: "Lv.1 Resus", name: "Resuscitation", count: 0 },
+            { id: "er_lv2", shortLabel: "Lv.2 Emergent", name: "Emergent", count: 0 },
+            { id: "er_lv3", shortLabel: "Lv.3 Urgent", name: "Urgent", count: 0 },
+            { id: "er_lv4", shortLabel: "Lv.4 Less Urg", name: "Less Urgent", count: 0 },
+            { id: "er_lv5", shortLabel: "Lv.5 Non-Urg", name: "Non-Urgent", count: 0 }
         ];
 
         let generalLevels = [
@@ -579,7 +546,7 @@
         ];
 
         // =====================================================================
-        // 2. INITIALIZATION & LINE LIFF SDK v2 CONNECTION
+        // 2. INITIALIZATION & LINE LIFF SDK v2
         // =====================================================================
         window.addEventListener("DOMContentLoaded", async () => {
             loadConfig();
@@ -610,18 +577,12 @@
                 updateConnectionStatusUI();
                 return;
             }
-
             try {
                 await liff.init({ liffId: activeConfig.LIFF_ID });
                 isLiffReady = true;
-
-                // Automatically extract LINE Group ID if opened inside a group chat
                 const ctx = liff.getContext ? liff.getContext() : null;
-                if (ctx && ctx.groupId) {
-                    liffContextGroupId = ctx.groupId;
-                }
+                if (ctx && ctx.groupId) liffContextGroupId = ctx.groupId;
 
-                // Auto-fill inspector name from LINE profile if logged in
                 if (liff.isLoggedIn()) {
                     const profile = await liff.getProfile();
                     const inspectorEl = document.getElementById("inspectorInput");
@@ -665,7 +626,7 @@
         }
 
         // =====================================================================
-        // 3. DATE, TIME, SHIFT & DYNAMIC WARD INPUTS RENDERING
+        // 3. DATE, TIME, SHIFT & RENDER WARD INPUTS
         // =====================================================================
         function initDateTimeDefaults() {
             const now = new Date();
@@ -674,7 +635,6 @@
             const dd = String(now.getDate()).padStart(2, "0");
             const hh = String(now.getHours()).padStart(2, "0");
             const min = String(now.getMinutes()).padStart(2, "0");
-
             document.getElementById("dateInput").value = `${yyyy}-${mm}-${dd}`;
             document.getElementById("timeInput").value = `${hh}:${min}`;
         }
@@ -693,7 +653,6 @@
                 "บ่าย (บ)": { btn: "border-sky-500 bg-sky-50 text-sky-800 shadow-2xs", header: "bg-sky-600" },
                 "ดึก (ด)": { btn: "border-indigo-500 bg-indigo-50 text-indigo-800 shadow-2xs", header: "bg-indigo-600" }
             };
-
             document.querySelectorAll(".shift-btn").forEach(btn => {
                 const s = btn.getAttribute("data-shift");
                 if (s === shiftName) {
@@ -702,30 +661,26 @@
                     btn.className = "shift-btn h-11 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer";
                 }
             });
-
-            const flexHeader = document.getElementById("flexHeader");
-            flexHeader.className = `${styles[shiftName].header} text-white px-4 py-3.5 transition-colors`;
+            document.getElementById("flexHeader").className = `${styles[shiftName].header} text-white px-4 py-3.5 transition-colors`;
             document.getElementById("flexShiftBadge").textContent = `เวร${shiftName}`;
             updateSummary();
         }
 
         function renderWardInputs() {
-            // Render ER types
+            // ER 5 Levels
             const erContainer = document.getElementById("erTypesContainer");
             erContainer.innerHTML = erTypes.map((item, idx) => `
-                <div class="bg-white rounded-xl border ${item.count > 0 ? 'border-rose-400 ring-1 ring-rose-300' : 'border-rose-200'} p-2.5 flex flex-col justify-between transition">
-                    <label for="erInput_${idx}" class="text-[11px] font-semibold text-slate-700 truncate mb-1">${escapeHtml(item.name)}</label>
-                    <div class="flex items-center gap-1">
-                        <input type="number" inputmode="numeric" min="0" id="erInput_${idx}" data-enter-nav
-                            value="${item.count || ''}" placeholder="0"
-                            oninput="onErCountChange(${idx}, this.value)"
-                            class="w-full h-9 text-center font-bold text-sm rounded-lg bg-rose-50/50 border border-rose-200 focus:border-rose-500 focus:bg-white outline-none">
-                        <span class="text-[11px] text-slate-400">ราย</span>
-                    </div>
+                <div class="bg-white rounded-xl border ${item.count > 0 ? 'border-rose-400 ring-1 ring-rose-300' : 'border-rose-200'} p-2 text-center transition">
+                    <label for="erInput_${idx}" class="block text-[11px] font-bold text-rose-900 truncate mb-0.5">${escapeHtml(item.shortLabel)}</label>
+                    <div class="text-[10px] text-slate-400 truncate mb-1">${escapeHtml(item.name)}</div>
+                    <input type="number" inputmode="numeric" min="0" id="erInput_${idx}" data-enter-nav
+                        value="${item.count || ''}" placeholder="0"
+                        oninput="onErCountChange(${idx}, this.value)"
+                        class="w-full h-9 text-center font-bold text-sm rounded-lg bg-rose-50/50 border border-rose-200 focus:border-rose-500 focus:bg-white outline-none">
                 </div>
             `).join("");
 
-            // Render General Ward Levels 1-5
+            // General Ward Levels 1-5
             const genContainer = document.getElementById("generalLevelsContainer");
             genContainer.innerHTML = generalLevels.map((item, idx) => `
                 <div class="bg-white rounded-xl border ${item.count > 0 ? 'border-sky-400 ring-1 ring-sky-300' : 'border-sky-200'} p-2 text-center transition">
@@ -737,7 +692,7 @@
                 </div>
             `).join("");
 
-            // Render Private Ward Levels 1-5
+            // Private Ward Levels 1-5
             const privContainer = document.getElementById("privateLevelsContainer");
             privContainer.innerHTML = privateLevels.map((item, idx) => `
                 <div class="bg-white rounded-xl border ${item.count > 0 ? 'border-violet-400 ring-1 ring-violet-300' : 'border-violet-200'} p-2 text-center transition">
@@ -764,17 +719,6 @@
             updateSummary();
         }
 
-        function addCustomErType() {
-            const input = document.getElementById("newErTypeInput");
-            const label = input.value.trim();
-            if (!label) return;
-            erTypes.push({ id: "er_custom_" + Date.now(), name: label, count: 0 });
-            input.value = "";
-            renderWardInputs();
-            updateSummary();
-            showToast(`เพิ่มประเภท "${label}" ในวอร์ด ER แล้ว`);
-        }
-
         function filterWardTab(tabKey) {
             document.querySelectorAll(".ward-tab").forEach(btn => {
                 if (btn.getAttribute("data-tab") === tabKey) {
@@ -783,14 +727,10 @@
                     btn.className = "ward-tab py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
                 }
             });
-
             ["er", "general", "private"].forEach(w => {
                 const panel = document.getElementById(`wardCard-${w}`);
-                if (tabKey === "all" || tabKey === w) {
-                    panel.classList.remove("hidden");
-                } else {
-                    panel.classList.add("hidden");
-                }
+                if (tabKey === "all" || tabKey === w) panel.classList.remove("hidden");
+                else panel.classList.add("hidden");
             });
         }
 
@@ -808,7 +748,7 @@
         }
 
         // =====================================================================
-        // 4. ENTER-TO-SUMMARY & SMOOTH KEYBOARD NAVIGATION
+        // 4. KEYBOARD NAVIGATION
         // =====================================================================
         function setupEnterKeyNavigation() {
             const fields = Array.from(document.querySelectorAll("[data-enter-nav]"));
@@ -826,7 +766,6 @@
                     }
                 };
             });
-
             document.getElementById("inspectorInput").oninput = updateSummary;
             document.getElementById("dateInput").oninput = updateSummary;
             document.getElementById("timeInput").oninput = updateSummary;
@@ -847,7 +786,6 @@
             const rawDate = document.getElementById("dateInput").value;
             const time = document.getElementById("timeInput").value || "-";
 
-            // Format Thai Date
             let thaiDate = rawDate || "-";
             if (rawDate && rawDate.includes("-")) {
                 const [y, m, d] = rawDate.split("-");
@@ -855,7 +793,11 @@
                 thaiDate = `${parseInt(d, 10)} ${thaiMonths[parseInt(m, 10) - 1]} ${parseInt(y, 10) + 543}`;
             }
 
+            // รวมเฉพาะผู้ป่วย ER ทั้ง 5 ระดับ (ไม่รวมยอด Admit / Refer)
             const erTotal = erTypes.reduce((sum, item) => sum + item.count, 0);
+            const erAdmit = Math.max(0, parseInt(document.getElementById("erAdmit").value, 10) || 0);
+            const erRefer = Math.max(0, parseInt(document.getElementById("erRefer").value, 10) || 0);
+
             const genTotal = generalLevels.reduce((sum, item) => sum + item.count, 0);
             const privTotal = privateLevels.reduce((sum, item) => sum + item.count, 0);
             const grandTotal = erTotal + genTotal + privTotal;
@@ -880,7 +822,9 @@
                 grandTotal,
                 er: {
                     total: erTotal,
-                    types: erTypes.map(t => ({ name: t.name, count: t.count }))
+                    types: erTypes.map(t => ({ name: t.name, count: t.count })),
+                    admit: erAdmit,
+                    refer: erRefer
                 },
                 general: {
                     total: genTotal,
@@ -903,22 +847,20 @@
         function updateSummary() {
             const data = gatherReportData();
 
-            // Update Badges
             document.getElementById("topTotalBadge").textContent = data.grandTotal;
             document.getElementById("mobileBtnTotal").textContent = data.grandTotal;
             document.getElementById("erSubtotalBadge").textContent = data.er.total;
             document.getElementById("generalSubtotalBadge").textContent = data.general.total;
             document.getElementById("privateSubtotalBadge").textContent = data.private.total;
 
-            // Update Flex Card Preview
             document.getElementById("flexDateTime").textContent = `วันที่ ${data.date} | เวลา ${data.time} น.`;
             document.getElementById("flexInspector").textContent = data.inspector || "- ยังไม่ระบุชื่อ -";
             document.getElementById("flexGrandTotal").textContent = `${data.grandTotal} ราย`;
 
-            // ER Detail
+            // ER Detail (5 Levels)
             document.getElementById("flexErTotal").textContent = `${data.er.total} ราย`;
-            const activeEr = data.er.types.filter(t => t.count > 0).map(t => `${t.name} (${t.count})`);
-            document.getElementById("flexErDetail").textContent = activeEr.length > 0 ? activeEr.join(", ") : "ยังไม่มีผู้ป่วยในแผนก ER";
+            document.getElementById("flexErDetail").textContent = data.er.types.map(t => `${t.name}: ${t.count}`).join(" | ");
+            document.getElementById("flexErMoves").textContent = `Admit: ${data.er.admit} | Refer In/Out: ${data.er.refer}`;
 
             // General Ward
             document.getElementById("flexGeneralTotal").textContent = `${data.general.total} ราย`;
@@ -930,12 +872,11 @@
             document.getElementById("flexPrivateLevels").textContent = data.private.levels.map(l => `L${l.name.replace('Level ', '')}: ${l.count}`).join(" | ");
             document.getElementById("flexPrivateMoves").textContent = `รับใหม่: ${data.private.newAdmit} | รีเฟอร์/จำหน่าย: ${data.private.referDischarge} | ฝากนอน: ${data.private.boarder}`;
 
-            // Events
             document.getElementById("flexEvents").textContent = data.events || "เหตุการณ์ทั่วไปปกติ";
         }
 
         function buildFormattedTextReport(data) {
-            const erLines = data.er.types.filter(t => t.count > 0).map(t => `${t.name} ${t.count}`).join(", ") || "ไม่มี";
+            const erLines = data.er.types.map(t => `${t.name}: ${t.count}`).join(" | ");
             const genLv = data.general.levels.map(l => `L${l.name.replace('Level ', '')}:${l.count}`).join(" | ");
             const privLv = data.private.levels.map(l => `L${l.name.replace('Level ', '')}:${l.count}`).join(" | ");
 
@@ -946,7 +887,9 @@
                 `🕒 รอบเวร: ${data.shift}`,
                 `📊 ยอดผู้ป่วยรวมทุกวอร์ด: ${data.grandTotal} ราย`,
                 `────────────────────`,
-                `🚑 ER: ${data.er.total} ราย (${erLines})`,
+                `🚑 ER: ${data.er.total} ราย`,
+                `   • ระดับ 1-5: ${erLines}`,
+                `   • Admit: ${data.er.admit} | Refer In/Out: ${data.er.refer}`,
                 `🩺 หอผู้ป่วยสามัญ: ${data.general.total} ราย`,
                 `   • ประเภท: ${genLv}`,
                 `   • รับใหม่: ${data.general.newAdmit} | รีเฟอร์/จำหน่าย: ${data.general.referDischarge} | ฝากนอน: ${data.general.boarder}`,
@@ -960,7 +903,7 @@
         }
 
         // =====================================================================
-        // 6. SUBMIT TO GOOGLE APPS SCRIPT WEBHOOK & LINE GROUP
+        // 6. SUBMIT TO GOOGLE APPS SCRIPT & LINE
         // =====================================================================
         async function submitShiftReport() {
             const data = gatherReportData();
@@ -970,7 +913,6 @@
                 document.getElementById("inspectorInput").focus();
                 return;
             }
-
             if (!activeConfig.GAS_WEBHOOK_URL) {
                 showToast("ยังไม่ได้ใส่ Web App URL — กรุณาตั้งค่าการเชื่อมต่อก่อน", "warn");
                 openSettingsModal();
@@ -978,23 +920,16 @@
             }
 
             setSubmittingState(true);
-
             try {
-                // Send POST request to Google Apps Script Webhook
                 await fetch(activeConfig.GAS_WEBHOOK_URL, {
                     method: "POST",
                     mode: "no-cors",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(data)
                 });
-
                 showToast("ส่งรายงานเข้ากลุ่ม LINE และบันทึกชีตสำเร็จ!", "success");
-
-                // Auto-close LIFF drawer when running inside LINE app
                 if (isLiffReady && typeof liff !== "undefined" && liff.isInClient()) {
-                    setTimeout(() => {
-                        liff.closeWindow();
-                    }, 1400);
+                    setTimeout(() => liff.closeWindow(), 1400);
                 }
             } catch (error) {
                 console.error("Submit Error:", error);
@@ -1039,7 +974,7 @@
         }
 
         // =====================================================================
-        // 7. SETTINGS MODAL & ONE-CLICK CONFIGURED HTML DOWNLOADER
+        // 7. SETTINGS & EXPORT
         // =====================================================================
         function openSettingsModal() {
             document.getElementById("cfgLiffId").value = activeConfig.LIFF_ID;
@@ -1047,11 +982,9 @@
             document.getElementById("cfgGroupId").value = activeConfig.DEFAULT_GROUP_ID;
             document.getElementById("settingsModal").classList.remove("hidden");
         }
-
         function closeSettingsModal() {
             document.getElementById("settingsModal").classList.add("hidden");
         }
-
         async function saveSettingsFromModal() {
             activeConfig = {
                 LIFF_ID: document.getElementById("cfgLiffId").value.trim(),
@@ -1062,19 +995,15 @@
             closeSettingsModal();
             updateConnectionStatusUI();
             await initializeLineLiff();
-            showToast("บันทึกการตั้งค่าการเชื่อมต่อเรียบร้อยแล้ว", "success");
+            showToast("บันทึกการตั้งค่าเรียบร้อยแล้ว", "success");
         }
-
         function exportConfiguredHtml() {
             const liffId = document.getElementById("cfgLiffId").value.trim();
             const gasUrl = document.getElementById("cfgGasUrl").value.trim();
             const groupId = document.getElementById("cfgGroupId").value.trim();
-
             let fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
             const replacementBlock = `const DEFAULT_CONFIG = {\n            LIFF_ID: ${JSON.stringify(liffId)},\n            GAS_WEBHOOK_URL: ${JSON.stringify(gasUrl)},\n            DEFAULT_GROUP_ID: ${JSON.stringify(groupId)}\n        };`;
-
             fullHtml = fullHtml.replace(/const DEFAULT_CONFIG = \{[\s\S]*?\};/, replacementBlock);
-
             const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -1084,44 +1013,32 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-
-            showToast("ดาวน์โหลดไฟล์ index.html พร้อมค่าเชื่อมต่อแล้ว!", "success");
+            showToast("ดาวน์โหลดไฟล์ index.html พร้อมใช้งานแล้ว!", "success");
         }
 
         // =====================================================================
-        // 8. TOAST & HELPER UTILITIES
+        // 8. TOAST & HELPERS
         // =====================================================================
         let toastTimer = null;
         function showToast(message, type = "success") {
             const toast = document.getElementById("toast");
             const icon = document.getElementById("toastIcon");
-            const msgEl = document.getElementById("toastMessage");
-
-            msgEl.textContent = message;
-            if (type === "error") {
-                icon.className = "fa-solid fa-circle-exclamation text-rose-400";
-            } else if (type === "warn") {
-                icon.className = "fa-solid fa-triangle-exclamation text-amber-400";
-            } else {
-                icon.className = "fa-solid fa-circle-check text-line-green";
-            }
-
+            document.getElementById("toastMessage").textContent = message;
+            icon.className = type === "error"
+                ? "fa-solid fa-circle-exclamation text-rose-400"
+                : type === "warn"
+                ? "fa-solid fa-triangle-exclamation text-amber-400"
+                : "fa-solid fa-circle-check text-line-green";
             toast.classList.remove("opacity-0", "-translate-y-2");
             toast.classList.add("opacity-100", "translate-y-0");
-
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.remove("opacity-100", "translate-y-0");
                 toast.classList.add("opacity-0", "-translate-y-2");
             }, 3000);
         }
-
         function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         }
     </script>
 </body>
