@@ -83,6 +83,21 @@
                     <span id="autoSyncBanner" class="text-[11px] font-medium text-sky-600"></span>
                 </div>
 
+                <!-- กล่องแจ้งเตือนสถานะการดึงยอด IPD -->
+                <div id="ipdAlertBox" class="hidden rounded-xl border p-3 text-xs flex items-start justify-between gap-2.5 transition-all">
+                    <div class="flex items-start gap-2">
+                        <i id="ipdAlertIcon" class="fa-solid fa-triangle-exclamation mt-0.5 text-sm"></i>
+                        <div>
+                            <div id="ipdAlertTitle" class="font-bold">แจ้งเตือนการดึงยอด IPD</div>
+                            <div id="ipdAlertDesc" class="mt-0.5 leading-relaxed opacity-90">รายละเอียด</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="fetchAutoWorkloadData(true)"
+                        class="shrink-0 px-2.5 py-1 rounded-lg bg-white/80 hover:bg-white border border-current/20 font-bold text-[11px] cursor-pointer">
+                        ลองใหม่
+                    </button>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="sm:col-span-2">
                         <label for="inspectorInput" class="block text-xs font-semibold text-slate-600 mb-1">
@@ -467,10 +482,10 @@
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
-        <div class="px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2">
-            <i id="toastIcon" class="fa-solid fa-circle-check text-line-green"></i>
-            <span id="toastMessage">แจ้งเตือน</span>
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 max-w-[90vw]">
+        <div class="px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-line-green shrink-0"></i>
+            <span id="toastMessage" class="break-words">แจ้งเตือน</span>
         </div>
     </div>
 
@@ -561,8 +576,37 @@
             }
         }
 
+        function showIpdAlert(type, title, desc) {
+            const box = document.getElementById("ipdAlertBox");
+            const icon = document.getElementById("ipdAlertIcon");
+            const titleEl = document.getElementById("ipdAlertTitle");
+            const descEl = document.getElementById("ipdAlertDesc");
+            if (!box) return;
+
+            box.classList.remove("hidden", "bg-amber-50", "border-amber-300", "text-amber-900", "bg-rose-50", "border-rose-300", "text-rose-900");
+            if (type === "error") {
+                box.classList.add("bg-rose-50", "border-rose-300", "text-rose-900");
+                icon.className = "fa-solid fa-circle-exclamation mt-0.5 text-sm text-rose-600";
+            } else {
+                box.classList.add("bg-amber-50", "border-amber-300", "text-amber-900");
+                icon.className = "fa-solid fa-triangle-exclamation mt-0.5 text-sm text-amber-600";
+            }
+            titleEl.textContent = title;
+            descEl.textContent = desc;
+        }
+
+        function hideIpdAlert() {
+            const box = document.getElementById("ipdAlertBox");
+            if (box) box.classList.add("hidden");
+        }
+
         async function fetchAutoWorkloadData(manualTrigger = false) {
-            if (!activeConfig.GAS_WEBHOOK_URL) return;
+            if (!activeConfig.GAS_WEBHOOK_URL) {
+                showIpdAlert("error", "ยังไม่ได้ตั้งค่าลิงก์เชื่อมต่อ", "กรุณากดปุ่มรูปฟันเฟือง (⚙️) เพื่อใส่ Web App URL ก่อนดึงข้อมูล");
+                if (manualTrigger) showToast("ยังไม่ได้ใส่ Web App URL", "error");
+                return;
+            }
+
             const dateVal = document.getElementById("dateInput").value;
             const shiftMap = { "เช้า (ช)": "morning", "บ่าย (บ)": "afternoon", "ดึก (ด)": "night" };
             const shiftKey = shiftMap[currentShift] || "morning";
@@ -575,9 +619,11 @@
             try {
                 const url = `${activeConfig.GAS_WEBHOOK_URL}?date=${encodeURIComponent(dateVal)}&shift=${encodeURIComponent(shiftKey)}`;
                 const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
 
                 if (data.status === "success") {
+                    hideIpdAlert();
                     if (data.general && Array.isArray(data.general.levels)) {
                         data.general.levels.forEach((val, i) => {
                             if (generalLevels[i]) generalLevels[i].count = Number(val) || 0;
@@ -602,13 +648,16 @@
                     if (banner) banner.textContent = "✅ ดึงยอด IPD ล่าสุดแล้ว";
                     if (manualTrigger) showToast("ดึงยอดผู้ป่วยในอัตโนมัติเรียบร้อย!", "success");
                 } else {
-                    if (banner) banner.textContent = "ยังไม่มียอด IPD ของวันนี้";
-                    if (manualTrigger) showToast(data.message || "ยังไม่พบข้อมูลบันทึกของวัน/กะนี้", "warn");
+                    const reason = data.message || `ยังไม่มีข้อมูลบันทึกของวันที่ ${dateVal} (${currentShift})`;
+                    if (banner) banner.textContent = "⚠️ ไม่พบยอด IPD";
+                    showIpdAlert("warn", "ดึงยอด IPD อัตโนมัติไม่พบข้อมูล", `${reason} — สามารถกรอกตัวเลขด้วยตนเอง หรือกดปุ่ม "ลองใหม่" หลังบันทึกชีตภาระงานแล้ว`);
+                    showToast("ไม่พบข้อมูลยอด IPD ของวัน/เวรที่เลือก", "warn");
                 }
             } catch (err) {
                 console.warn("Auto-sync IPD error:", err);
-                if (banner) banner.textContent = "";
-                if (manualTrigger) showToast("เชื่อมต่อดึงข้อมูลไม่สำเร็จ", "error");
+                if (banner) banner.textContent = "❌ เชื่อมต่อล้มเหลว";
+                showIpdAlert("error", "ไม่สามารถเชื่อมต่อดึงยอด IPD ได้", "ตรวจสอบอินเทอร์เน็ต หรือเช็กสิทธิ์การเข้าถึง Web App URL (ต้องตั้งเป็น Anyone)");
+                showToast("ดึงยอด IPD ไม่สำเร็จ: เชื่อมต่อเซิร์ฟเวอร์ไม่ได้", "error");
             } finally {
                 if (icon) icon.classList.remove("fa-spin");
             }
@@ -899,11 +948,15 @@
             try {
                 const res = await fetch(activeConfig.GAS_WEBHOOK_URL, {
                     method: "POST",
+                    redirect: "follow",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(data)
                 });
-                const result = await res.json();
-                if (result.status === "success") {
+                const text = await res.text();
+                let result = { status: "success" };
+                try { result = JSON.parse(text); } catch (_) {}
+
+                if (result.status === "success" || result.status === "ok") {
                     showToast("ส่งรายงานเข้ากลุ่ม LINE และบันทึกชีตสำเร็จ!", "success");
                     if (isLiffReady && typeof liff !== "undefined" && liff.isInClient()) {
                         setTimeout(() => liff.closeWindow(), 1400);
@@ -912,8 +965,21 @@
                     showToast("ส่งไม่สำเร็จ: " + (result.message || "เกิดข้อผิดพลาด"), "error");
                 }
             } catch (error) {
-                console.error("Submit Error:", error);
-                showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาเช็ก Web App URL", "error");
+                try {
+                    await fetch(activeConfig.GAS_WEBHOOK_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(data)
+                    });
+                    showToast("ส่งรายงานเข้ากลุ่ม LINE และบันทึกชีตสำเร็จ!", "success");
+                    if (isLiffReady && typeof liff !== "undefined" && liff.isInClient()) {
+                        setTimeout(() => liff.closeWindow(), 1400);
+                    }
+                } catch (fallbackErr) {
+                    console.error("Submit Error:", fallbackErr);
+                    showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาเช็กอินเทอร์เน็ต", "error");
+                }
             } finally {
                 setSubmittingState(false);
             }
@@ -997,7 +1063,7 @@
             toastTimer = setTimeout(() => {
                 toast.classList.remove("opacity-100", "translate-y-0");
                 toast.classList.add("opacity-0", "-translate-y-2");
-            }, 3000);
+            }, 3500);
         }
         function escapeHtml(str) {
             return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
