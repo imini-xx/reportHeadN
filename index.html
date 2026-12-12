@@ -143,29 +143,33 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center text-xs font-bold">2</span>
-                        ยอดและประเภทผู้ป่วยแยกตาม 3 วอร์ด
+                        ยอดและประเภทผู้ป่วยแยกตามแผนก
                     </h2>
                     <div class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
-                        รวมทุกวอร์ด: <span id="topTotalBadge">0</span> ราย
+                        รวมทุกแผนก: <span id="topTotalBadge">0</span> ราย
                     </div>
                 </div>
 
-                <div class="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl">
                     <button type="button" onclick="filterWardTab('all')" data-tab="all"
-                        class="ward-tab py-2 px-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer">
-                        ทั้งหมด (3)
+                        class="ward-tab py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer">
+                        ทั้งหมด
                     </button>
                     <button type="button" onclick="filterWardTab('er')" data-tab="er"
-                        class="ward-tab py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        class="ward-tab py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
                         🚑 ER
                     </button>
                     <button type="button" onclick="filterWardTab('general')" data-tab="general"
-                        class="ward-tab py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        class="ward-tab py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
                         🩺 สามัญ
                     </button>
                     <button type="button" onclick="filterWardTab('private')" data-tab="private"
-                        class="ward-tab py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        class="ward-tab py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
                         ⭐ พิเศษ
+                    </button>
+                    <button type="button" onclick="filterWardTab('opd')" data-tab="opd"
+                        class="ward-tab py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        🏥 OPD
                     </button>
                 </div>
 
@@ -297,6 +301,54 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- WARD D: OPD นอกเวลา (OPD ตา / OPD Med) -->
+                <div id="wardCard-opd" class="ward-panel rounded-2xl border border-emerald-200 bg-emerald-50/35 p-3.5 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">🏥</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-emerald-950">OPD นอกเวลา (เฉพาะเช้าวันหยุด)</h3>
+                                <p id="opdShiftHint" class="text-[11px] text-emerald-700/80">เปิดสวิตช์เฉพาะแผนกที่เปิดให้บริการในวันนี้</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold shadow-2xs">
+                            รวม <span id="opdSubtotalBadge">0</span> ราย
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- OPD ตา -->
+                        <div id="boxOpdEye" class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2 opacity-75 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800">👁️ OPD ตา</span>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="toggleOpdEye" onchange="toggleOpdClinic('eye')" class="sr-only peer">
+                                    <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600 relative"></div>
+                                    <span id="labelOpdEye" class="text-[11px] font-semibold text-slate-400">ปิด</span>
+                                </label>
+                            </div>
+                            <input type="number" inputmode="numeric" min="0" id="countOpdEye" data-enter-nav disabled placeholder="ปิดให้บริการ"
+                                oninput="updateSummary()"
+                                class="w-full h-9 text-center font-bold text-sm rounded-lg bg-slate-100 border border-slate-200 text-slate-400 outline-none">
+                        </div>
+
+                        <!-- OPD Med -->
+                        <div id="boxOpdMed" class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2 opacity-75 transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800">🩺 OPD Med</span>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="toggleOpdMed" onchange="toggleOpdClinic('med')" class="sr-only peer">
+                                    <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600 relative"></div>
+                                    <span id="labelOpdMed" class="text-[11px] font-semibold text-slate-400">ปิด</span>
+                                </label>
+                            </div>
+                            <input type="number" inputmode="numeric" min="0" id="countOpdMed" data-enter-nav disabled placeholder="ปิดให้บริการ"
+                                oninput="updateSummary()"
+                                class="w-full h-9 text-center font-bold text-sm rounded-lg bg-slate-100 border border-slate-200 text-slate-400 outline-none">
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- 3. IMPORTANT EVENTS -->
@@ -373,7 +425,7 @@
                     </div>
 
                     <div class="bg-slate-100 rounded-xl p-3 flex items-center justify-between">
-                        <span class="font-bold text-slate-700 text-xs sm:text-sm">📊 ยอดผู้ป่วยรวมทุกวอร์ด</span>
+                        <span class="font-bold text-slate-700 text-xs sm:text-sm">📊 ยอดผู้ป่วยรวมทุกแผนก</span>
                         <span id="flexGrandTotal" class="text-base sm:text-lg font-extrabold text-teal-700">0 ราย</span>
                     </div>
 
@@ -402,6 +454,14 @@
                         </div>
                         <p id="flexPrivateLevels" class="text-xs text-slate-700 font-medium">L1: 0 | L2: 0 | L3: 0 | L4: 0 | L5: 0</p>
                         <p id="flexPrivateMoves" class="text-[11px] font-bold text-violet-700">รับใหม่: 0 | รีเฟอร์/จำหน่าย: 0 | ฝากนอน: 0</p>
+                    </div>
+
+                    <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-2.5 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-emerald-800 text-xs">🏥 OPD นอกเวลา</span>
+                            <span id="flexOpdTotal" class="font-bold text-emerald-900 text-xs">ปิดให้บริการ</span>
+                        </div>
+                        <p id="flexOpdDetail" class="text-xs text-slate-700 font-medium">OPD ตา: ปิด | OPD Med: ปิด</p>
                     </div>
 
                     <div class="rounded-xl bg-amber-50/80 border border-amber-200/70 p-2.5 space-y-1">
@@ -664,8 +724,68 @@
         }
 
         function onDateOrShiftChanged() {
+            syncOpdAutoState();
             updateSummary();
             fetchAutoWorkloadData(false);
+        }
+
+        // เปิด-ปิด OPD นอกเวลาอัตโนมัติ (เปิดรอไว้เฉพาะเวรเช้าวันเสาร์-อาทิตย์ และปิดอัตโนมัติในเวรบ่าย/ดึก)
+        function syncOpdAutoState() {
+            const isMorning = currentShift === "เช้า (ช)";
+            const dateStr = document.getElementById("dateInput").value;
+            let isWeekend = false;
+            if (dateStr) {
+                const d = new Date(dateStr + "T00:00:00");
+                const day = d.getDay();
+                isWeekend = (day === 0 || day === 6);
+            }
+
+            const eyeChk = document.getElementById("toggleOpdEye");
+            const medChk = document.getElementById("toggleOpdMed");
+            const hint = document.getElementById("opdShiftHint");
+
+            if (!isMorning) {
+                eyeChk.checked = false;
+                medChk.checked = false;
+                hint.textContent = `เวร${currentShift}: ปิดอัตโนมัติ (OPD นอกเวลาเปิดเฉพาะช่วงเช้า)`;
+            } else if (isWeekend) {
+                eyeChk.checked = true;
+                medChk.checked = true;
+                hint.textContent = "เช้าวันหยุดสุดสัปดาห์: เปิดสวิตช์อัตโนมัติ (กดปิดได้หากงดเปิด)";
+            } else {
+                eyeChk.checked = false;
+                medChk.checked = false;
+                hint.textContent = "วันธรรมดา: ปิดอัตโนมัติ (หากเป็นวันหยุดนักขัตฤกษ์ กดเปิดสวิตช์ได้)";
+            }
+
+            toggleOpdClinic("eye");
+            toggleOpdClinic("med");
+        }
+
+        function toggleOpdClinic(type) {
+            const isEye = type === "eye";
+            const chk = document.getElementById(isEye ? "toggleOpdEye" : "toggleOpdMed");
+            const box = document.getElementById(isEye ? "boxOpdEye" : "boxOpdMed");
+            const lbl = document.getElementById(isEye ? "labelOpdEye" : "labelOpdMed");
+            const inp = document.getElementById(isEye ? "countOpdEye" : "countOpdMed");
+
+            if (chk.checked) {
+                box.className = "bg-white rounded-xl border border-emerald-300 p-3 space-y-2 transition";
+                lbl.textContent = "เปิด";
+                lbl.className = "text-[11px] font-bold text-emerald-700";
+                inp.disabled = false;
+                inp.placeholder = "0";
+                inp.className = "w-full h-9 text-center font-bold text-sm rounded-lg bg-emerald-50/60 border border-emerald-200 focus:border-emerald-500 focus:bg-white outline-none";
+            } else {
+                box.className = "bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2 opacity-75 transition";
+                lbl.textContent = "ปิด";
+                lbl.className = "text-[11px] font-semibold text-slate-400";
+                inp.disabled = true;
+                inp.value = "";
+                inp.placeholder = "ปิดให้บริการ";
+                inp.className = "w-full h-9 text-center font-bold text-sm rounded-lg bg-slate-100 border border-slate-200 text-slate-400 outline-none";
+            }
+            updateSummary();
         }
 
         function updateConnectionStatusUI() {
@@ -730,6 +850,7 @@
             });
             document.getElementById("flexHeader").className = `${styles[shiftName].header} text-white px-4 py-3.5 transition-colors`;
             document.getElementById("flexShiftBadge").textContent = `เวร${shiftName}`;
+            syncOpdAutoState();
             updateSummary();
             if (autoFetch) fetchAutoWorkloadData(false);
         }
@@ -787,12 +908,12 @@
         function filterWardTab(tabKey) {
             document.querySelectorAll(".ward-tab").forEach(btn => {
                 if (btn.getAttribute("data-tab") === tabKey) {
-                    btn.className = "ward-tab py-2 px-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer";
+                    btn.className = "ward-tab py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer";
                 } else {
-                    btn.className = "ward-tab py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+                    btn.className = "ward-tab py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
                 }
             });
-            ["er", "general", "private"].forEach(w => {
+            ["er", "general", "private", "opd"].forEach(w => {
                 const panel = document.getElementById(`wardCard-${w}`);
                 if (tabKey === "all" || tabKey === w) panel.classList.remove("hidden");
                 else panel.classList.add("hidden");
@@ -813,14 +934,16 @@
         }
 
         function setupEnterKeyNavigation() {
-            const fields = Array.from(document.querySelectorAll("[data-enter-nav]"));
+            const fields = Array.from(document.querySelectorAll("[data-enter-nav]")).filter(el => !el.disabled);
             fields.forEach((field, index) => {
                 field.onkeydown = (e) => {
                     if (e.key === "Enter") {
                         e.preventDefault();
                         updateSummary();
                         triggerEnterSummaryHighlight();
-                        const next = fields[index + 1] || document.getElementById("eventsInput");
+                        const activeFields = Array.from(document.querySelectorAll("[data-enter-nav]")).filter(el => !el.disabled);
+                        const currPos = activeFields.indexOf(field);
+                        const next = activeFields[currPos + 1] || document.getElementById("eventsInput");
                         if (next) { next.focus(); if (next.select) next.select(); }
                     }
                 };
@@ -854,7 +977,14 @@
 
             const genTotal = generalLevels.reduce((sum, item) => sum + item.count, 0);
             const privTotal = privateLevels.reduce((sum, item) => sum + item.count, 0);
-            const grandTotal = erTotal + genTotal + privTotal;
+
+            const eyeOpen = document.getElementById("toggleOpdEye").checked;
+            const medOpen = document.getElementById("toggleOpdMed").checked;
+            const eyeCount = eyeOpen ? Math.max(0, parseInt(document.getElementById("countOpdEye").value, 10) || 0) : 0;
+            const medCount = medOpen ? Math.max(0, parseInt(document.getElementById("countOpdMed").value, 10) || 0) : 0;
+            const opdTotal = eyeCount + medCount;
+
+            const grandTotal = erTotal + genTotal + privTotal + opdTotal;
 
             const genNewAdmit = Math.max(0, parseInt(document.getElementById("genNewAdmit").value, 10) || 0);
             const genReferDischarge = Math.max(0, parseInt(document.getElementById("genReferDischarge").value, 10) || 0);
@@ -873,6 +1003,11 @@
                 er: { total: erTotal, types: erTypes.map(t => ({ name: t.name, count: t.count })), admit: erAdmit, refer: erRefer },
                 general: { total: genTotal, levels: generalLevels.map(l => ({ name: l.name, count: l.count })), newAdmit: genNewAdmit, referDischarge: genReferDischarge, boarder: genBoarder },
                 private: { total: privTotal, levels: privateLevels.map(l => ({ name: l.name, count: l.count })), newAdmit: privNewAdmit, referDischarge: privReferDischarge, boarder: privBoarder },
+                opd: {
+                    total: opdTotal,
+                    eye: { isOpen: eyeOpen, count: eyeCount },
+                    med: { isOpen: medOpen, count: medCount }
+                },
                 events: eventsText
             };
         }
@@ -884,6 +1019,7 @@
             document.getElementById("erSubtotalBadge").textContent = data.er.total;
             document.getElementById("generalSubtotalBadge").textContent = data.general.total;
             document.getElementById("privateSubtotalBadge").textContent = data.private.total;
+            document.getElementById("opdSubtotalBadge").textContent = data.opd.total;
 
             document.getElementById("flexDateTime").textContent = `วันที่ ${data.date} | เวลา ${data.time} น.`;
             document.getElementById("flexInspector").textContent = data.inspector || "- ยังไม่ระบุชื่อ -";
@@ -901,6 +1037,16 @@
             document.getElementById("flexPrivateLevels").textContent = data.private.levels.map(l => `L${l.name.replace('Level ', '')}: ${l.count}`).join(" | ");
             document.getElementById("flexPrivateMoves").textContent = `รับใหม่: ${data.private.newAdmit} | รีเฟอร์/จำหน่าย: ${data.private.referDischarge} | ฝากนอน: ${data.private.boarder}`;
 
+            if (!data.opd.eye.isOpen && !data.opd.med.isOpen) {
+                document.getElementById("flexOpdTotal").textContent = "ปิดให้บริการ";
+                document.getElementById("flexOpdDetail").textContent = "OPD ตา: ปิด | OPD Med: ปิด";
+            } else {
+                document.getElementById("flexOpdTotal").textContent = `${data.opd.total} ราย`;
+                const eyeTxt = data.opd.eye.isOpen ? `OPD ตา: ${data.opd.eye.count} ราย` : "OPD ตา: ปิด";
+                const medTxt = data.opd.med.isOpen ? `OPD Med: ${data.opd.med.count} ราย` : "OPD Med: ปิด";
+                document.getElementById("flexOpdDetail").textContent = `${eyeTxt} | ${medTxt}`;
+            }
+
             document.getElementById("flexEvents").textContent = data.events || "เหตุการณ์ทั่วไปปกติ";
         }
 
@@ -908,13 +1054,16 @@
             const erLines = data.er.types.map(t => `${t.name}: ${t.count}`).join(" | ");
             const genLv = data.general.levels.map(l => `L${l.name.replace('Level ', '')}:${l.count}`).join(" | ");
             const privLv = data.private.levels.map(l => `L${l.name.replace('Level ', '')}:${l.count}`).join(" | ");
+            const opdSummaryLine = (!data.opd.eye.isOpen && !data.opd.med.isOpen)
+                ? `🏥 OPD นอกเวลา: ปิดให้บริการ`
+                : `🏥 OPD นอกเวลา: ${data.opd.total} ราย (${data.opd.eye.isOpen ? `OPD ตา: ${data.opd.eye.count}` : 'OPD ตา: ปิด'} | ${data.opd.med.isOpen ? `OPD Med: ${data.opd.med.count}` : 'OPD Med: ปิด'})`;
 
             return [
                 `🏥 รายงานเวรตรวจการประจำวัน`,
                 `👩‍⚕️ เวรตรวจการ: ${data.inspector || "-"}`,
                 `📅 วันที่: ${data.date} | ⏰ เวลา: ${data.time} น.`,
                 `🕒 รอบเวร: ${data.shift}`,
-                `📊 ยอดผู้ป่วยรวมทุกวอร์ด: ${data.grandTotal} ราย`,
+                `📊 ยอดผู้ป่วยรวมทุกแผนก: ${data.grandTotal} ราย`,
                 `────────────────────`,
                 `🚑 ER: ${data.er.total} ราย`,
                 `   • ระดับ 1-5: ${erLines}`,
@@ -925,6 +1074,7 @@
                 `⭐ หอผู้ป่วยพิเศษ: ${data.private.total} ราย`,
                 `   • ประเภท: ${privLv}`,
                 `   • รับใหม่: ${data.private.newAdmit} | รีเฟอร์/จำหน่าย: ${data.private.referDischarge} | ฝากนอน: ${data.private.boarder}`,
+                opdSummaryLine,
                 `────────────────────`,
                 `⚠️ เหตุการณ์สำคัญ+++:`,
                 `${data.events || "เหตุการณ์ทั่วไปปกติ"}`
